@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MY Drawing App</title>
+<style>
+  body { margin: 0; background: #111; display: flex; flex-direction: column; align-items: center; }
+  #toolbar { padding: 10px; background: #222; width: 100%; display: flex; gap: 10px; align-items: center; }
+  button, input { padding: 5px; }
+  canvas { background: #000; display: block; cursor: crosshair; }
+</style>
+</head>
+<body>
+
+<div id="toolbar">
+  <button id="clear">Clear</button>
+  <label>Color: <input type="color" id="color" value="#ffffff"></label>
+  <label>Brush Size: <input type="range" id="size" min="1" max="50" value="5"></label>
+</div>
+
+<canvas id="canvas"></canvas>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight - document.getElementById('toolbar').offsetHeight;
+
+let drawing = false;
+let brushColor = document.getElementById('color').value;
+let brushSize = document.getElementById('size').value;
+
+canvas.addEventListener('mousedown', start);
+canvas.addEventListener('touchstart', start);
+canvas.addEventListener('mouseup', stop);
+canvas.addEventListener('touchend', stop);
+canvas.addEventListener('mousemove', draw);
+canvas.addEventListener('touchmove', drawTouch);
+
+document.getElementById('color').addEventListener('input', e => brushColor = e.target.value);
+document.getElementById('size').addEventListener('input', e => brushSize = e.target.value);
+document.getElementById('clear').addEventListener('click', () => ctx.clearRect(0, 0, canvas.width, canvas.height));
+
+function start(e) {
+    drawing = true;
+    draw(e);
+}
+
+function stop() {
+    drawing = false;
+    ctx.beginPath();
+}
+
+function draw(e) {
+    if (!drawing) return;
+    ctx.lineWidth = brushSize;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = brushColor;
+
+    ctx.lineTo(e.clientX, e.clientY - document.getElementById('toolbar').offsetHeight);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(e.clientX, e.clientY - document.getElementById('toolbar').offsetHeight);
+}
+
+function drawTouch(e) {
+    e.preventDefault();
+    const touch = e.touches[0];
+    draw({ clientX: touch.clientX, clientY: touch.clientY });
+}
+</script>
+
+</body>
+</html>
